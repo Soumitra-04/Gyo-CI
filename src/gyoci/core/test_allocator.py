@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from pydantic import BaseModel, ValidationError
 
-from allocator import (
+from gyoci.core.allocator import (
     AllocationStatus as Status,
     Allocator,
     Demand,

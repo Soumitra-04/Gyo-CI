@@ -1,0 +1,31 @@
+name: Worker
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        runner-id: [runner-1, runner-2]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install uv
+        run: pip install uv
+      - name: Install dependencies
+        run: uv sync
+      - name: Run smoke test
+        run: |
+          uv run python -c "
+          from gyoci.core.allocator import Allocator, Runner, Request
+          pool = Allocator([Runner(runner_id='${{ matrix.runner-id }}', total_cpu=2, total_memory=1024)])
+          result = pool.allocate(Request(suite_id='smoke-test'))
+          print(f'Allocation status: {result.status}')
+          "
